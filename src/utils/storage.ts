@@ -50,6 +50,7 @@ export const lessonMins = (i: number): number =>
   15 + Math.min(30, Math.round(((L[i]?.lc || L[i]?.th || '').length / 1000)) * 5);
 
 export const lessonTaskCount = (i: number): number => {
+  if (i === 0 || i === 2 || i === 3 || i === 4 || i === 6 || i === 7 || i === 8 || i === 9 || i === 10 || i === 11 || i === 12 || i === 13 || i === 14 || i === 15 || i === 19 || i === 22 || i === 25 || i === 28) return 10;
   const T = D.TK[i];
   if (!T) return 0;
   return T.t.length + T.f.length + T.e.length + T.g.length + 1;
@@ -81,6 +82,74 @@ export function getLevelName(pts: number): string {
   return level;
 }
 
-export function emptyProgress(): UserProgress {
-  return { done: {}, ans: {}, pts: 0, cr: {}, st: {} };
+export function scoreToGrade(score: number): number {
+  const s = Math.max(0, Math.min(100, Math.round(score)));
+  if (s >= 90) return 5;
+  if (s >= 75) return 4;
+  if (s >= 50) return 3;
+  return 2;
 }
+
+export function gradeLabel(grade: number): string {
+  if (grade >= 5) return '5 (Өте жақсы)';
+  if (grade === 4) return '4 (Жақсы)';
+  if (grade === 3) return '3 (Қанағаттанарлық)';
+  return '2 (Қайта пысықтау)';
+}
+
+export function makeWorkId(lessonIndex: number, workKey: string): string {
+  const lessonPart = lessonIndex < 0 ? 'm1' : String(lessonIndex);
+  const safeKey = workKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'work';
+  return `${lessonPart}_${safeKey}`;
+}
+
+export function emptyProgress(): UserProgress {
+  return { done: {}, ans: {}, pts: 0, cr: {}, st: {}, works: {} };
+}
+
+export interface LocalProfileStore {
+  current: string;
+  profiles: Record<string, { name: string; group: string; progress: UserProgress }>;
+}
+
+const LOCAL_STORE_KEY = 'informatika-local-profiles-v1';
+
+export function normalizeProfileCode(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, '-').slice(0, 16);
+  return cleaned || 'О01';
+}
+
+export function loadLocalStore(): LocalProfileStore {
+  const fallback: LocalProfileStore = {
+    current: 'О01',
+    profiles: {
+      О01: { name: 'Оқушы О01', group: 'О01', progress: emptyProgress() },
+    },
+  };
+  try {
+    const raw = localStorage.getItem(LOCAL_STORE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<LocalProfileStore>;
+    if (
+      parsed &&
+      parsed.profiles &&
+      typeof parsed.profiles === 'object' &&
+      parsed.current &&
+      Object.prototype.hasOwnProperty.call(parsed.profiles, parsed.current)
+    ) {
+      return parsed as LocalProfileStore;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveLocalStore(store: LocalProfileStore): void {
+  try {
+    localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(store));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+

@@ -22,7 +22,7 @@ import type { UserProgress } from '../types/curriculum';
 import { SpeakButton } from './AudioTheoryPlayer';
 import { VirtualLab, hasVirtualLab } from './VirtualLabs';
 
-type LabArenaMode = 'lab' | 'cards' | 'match' | 'blitz';
+export type LabArenaMode = 'lab' | 'cards' | 'match' | 'blitz';
 type CardStatus = 'mastered' | 'review';
 
 interface LabGamesProps {
@@ -30,6 +30,9 @@ interface LabGamesProps {
   progress?: UserProgress;
   onAward: (key: string, xp: number) => void;
   onGoTasks: () => void;
+  mode?: LabArenaMode;
+  onModeChange?: (mode: LabArenaMode) => void;
+  hideHeader?: boolean;
 }
 
 const MATCH_ACCENTS = [
@@ -41,12 +44,28 @@ const MATCH_ACCENTS = [
   'bg-teal-50 border-teal-300 text-teal-900',
 ];
 
-export function LabGames({ lessonIndex, progress, onAward, onGoTasks }: LabGamesProps) {
+export function LabGames({
+  lessonIndex,
+  progress,
+  onAward,
+  onGoTasks,
+  mode: controlledMode,
+  onModeChange,
+  hideHeader = false,
+}: LabGamesProps) {
   const lesson = L[lessonIndex];
   const T = D.TK[lessonIndex];
   const hasLab = hasVirtualLab(lessonIndex);
 
-  const [activeMode, setActiveMode] = useState<LabArenaMode>(hasLab ? 'lab' : 'cards');
+  const [innerMode, setInnerMode] = useState<LabArenaMode>(hasLab ? 'lab' : 'cards');
+  const activeMode = controlledMode ?? innerMode;
+  const setActiveMode = (next: LabArenaMode) => {
+    if (onModeChange) {
+      onModeChange(next);
+    } else {
+      setInnerMode(next);
+    }
+  };
 
   const terms = useMemo(() => {
     const raw: [string, string][] = [
@@ -308,7 +327,8 @@ export function LabGames({ lessonIndex, progress, onAward, onGoTasks }: LabGames
 
   return (
     <div className="space-y-5">
-      {/* Cosmic Arena Header + Mode Switcher */}
+      {/* Cosmic Arena Header + Mode Switcher (hidden when rendered inside the Theory-style Lab shell) */}
+      {!hideHeader && (
       <section className="aurora-cosmic-card relative overflow-hidden rounded-[26px] p-5 sm:p-6 text-white shadow-[0_24px_56px_-20px_rgba(37,99,235,0.48)] border border-white/30">
         <div
           aria-hidden="true"
@@ -390,6 +410,7 @@ export function LabGames({ lessonIndex, progress, onAward, onGoTasks }: LabGames
           })}
         </div>
       </section>
+      )}
 
       {/* ==================== MODE 1: VIRTUAL LAB ==================== */}
       {activeMode === 'lab' && hasLab && (

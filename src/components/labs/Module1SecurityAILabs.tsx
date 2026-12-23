@@ -298,7 +298,7 @@ export function Lesson0Lab({ onInteract }: LabUnitProps) {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-[#0f1b4d]">1. Мониторға дейінгі қашықтық</span>
                 <span className={`text-xs font-bold ${distOk ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {distOk ? 'Норма: 50–70 см' : 'Реттеу қажет'}
+                  {distOk ? 'Норма: 60–70 см' : 'Реттеу қажет'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2">

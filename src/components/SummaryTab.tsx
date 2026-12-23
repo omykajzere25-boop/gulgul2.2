@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { L } from '../utils/storage';
+import { L, gradeLabel, makeWorkId } from '../utils/storage';
 import type { UserProgress, UserSession } from '../types/curriculum';
 
 interface SummaryTabProps {
@@ -24,6 +24,7 @@ export function SummaryTab({
 
   const isDone = !!progress.done[lessonIndex];
   const bestScore = progress.st[lessonIndex];
+  const creativeWork = progress.works?.[makeWorkId(lessonIndex, 'creative')];
 
   return (
     <div className="space-y-5">
@@ -61,18 +62,31 @@ export function SummaryTab({
           className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm focus:bg-white focus:border-blue-500"
         />
         {user.role === 's' && (
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="button"
+              disabled={!creative.trim()}
               onClick={() => {
-                onSaveCreative(creative);
-                setSavedMsg('Сақталды');
+                onSaveCreative(creative.trim());
+                setSavedMsg('Жауап оқытушыға жіберілді');
               }}
-              className="px-5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer"
+              className="px-5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50"
             >
-              Сақтау
+              Сақтау және жіберу
             </button>
             {savedMsg && <span className="text-sm font-semibold text-emerald-600">{savedMsg}</span>}
+          </div>
+        )}
+
+        {creativeWork?.status === 'graded' && creativeWork.teacherGrade && (
+          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 text-sm space-y-1">
+            <div className="font-extrabold text-emerald-900">
+              Оқытушы бағасы: {gradeLabel(creativeWork.teacherGrade)} ·{' '}
+              {creativeWork.teacherScore ?? creativeWork.score} балл
+            </div>
+            {creativeWork.teacherComment && (
+              <p className="text-emerald-900/90">Пікір: {creativeWork.teacherComment}</p>
+            )}
           </div>
         )}
       </div>

@@ -4,7 +4,6 @@ import {
   BookOpen,
   Bug,
   Code2,
-  Gamepad2,
   Hand,
   Puzzle,
   Pyramid,
@@ -169,34 +168,7 @@ export function GamesPage({ user, progress, onAward }: GamesPageProps) {
   ].filter((id) => !!progress.ans[`-1:${id}`]).length;
 
   return (
-    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-20 space-y-6 sm:space-y-8">
-      {/* Hero Banner */}
-      <section className="aurora-cosmic-card rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 text-white border border-white/30 shadow-[0_24px_60px_-20px_rgba(37,99,235,0.45)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-cyan-200 mb-2">
-            <Gamepad2 className="w-4 h-4 shrink-0" />
-            <span>30 сабаққа сәйкес 5 бөлек ойын</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Ойындар және интерактивті зертхана
-          </h1>
-          <p className="text-xs sm:text-base text-white/90 mt-2 leading-relaxed">
-            Python кодтау, камерамен 3D модель мен бөлшектерді басқару, саусақпен 3D Пирамида
-            жинау, Scratch визуалды блоктары және қате кодты жөндеу — әрқайсысы 30 сабақ
-            бағдарламасына сай бөлек ойын ретінде қолжетімді.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setActiveGame('hand3d')}
-          className="w-full sm:w-auto px-5 py-3 rounded-full bg-white text-[#0f1b4d] font-extrabold text-sm shadow-lg hover:bg-cyan-50 inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
-        >
-          <Sparkles className="w-4 h-4 text-violet-600" />
-          <span>3D Бөлшектерді ашу</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </section>
+    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 space-y-6 sm:space-y-8">
 
       {/* 5 Separate Playable Games */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

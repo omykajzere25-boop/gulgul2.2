@@ -76,7 +76,7 @@
     },
     "UserProgressDoc": {
       "title": "UserProgressDoc",
-      "description": "Student lesson completion, task answers, XP, creative notes, and self-test scores.",
+      "description": "Student lesson completion, task answers, detailed work submissions (under ans w_* keys), teacher grades/feedback, XP, creative notes, and self-test scores.",
       "type": "object",
       "properties": {
         "uid": {
@@ -91,7 +91,7 @@
         },
         "ans": {
           "type": "object",
-          "description": "Answered task keys map."
+          "description": "Answered task keys map and structured student work submission records (w_* keys with answers, scores, and teacher grades)."
         },
         "pts": {
           "type": "integer",
@@ -148,7 +148,7 @@
     },
     "/progress/{userId}": {
       "schema": { "$ref": "#/entities/UserProgressDoc" },
-      "description": "Course progress document owned by a specific student UID."
+      "description": "Course progress and detailed student submissions/teacher grades owned by a specific student UID."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminGrant" },

@@ -37,12 +37,57 @@ export interface UserSession {
   photoURL?: string;
 }
 
+export type WorkCategory = 'selftest' | 'task' | 'case' | 'lab' | 'creative' | 'diagnostic';
+
+export interface WorkAnswerItem {
+  q: string;
+  a: string;
+  c?: string;
+  ok?: boolean;
+  xp?: number;
+}
+
+export interface StudentWorkRecord {
+  id: string;
+  lessonIndex: number;
+  lessonCode: string;
+  lessonTitle: string;
+  workKey: string;
+  workType: WorkCategory;
+  workTitle: string;
+  summaryAnswer: string;
+  items: WorkAnswerItem[];
+  score: number;
+  earnedXp: number;
+  autoGrade: number;
+  teacherScore?: number;
+  teacherGrade?: number;
+  teacherComment?: string;
+  gradedBy?: string;
+  gradedByName?: string;
+  gradedAt?: number;
+  submittedAt: number;
+  status: 'submitted' | 'graded';
+}
+
 export interface UserProgress {
   done: Record<number, number>;
   ans: Record<string, number>;
   pts: number;
   cr: Record<number, string>;
   st: Record<number, number>;
+  works?: Record<string, StudentWorkRecord>;
+}
+
+export interface WorkSubmitPayload {
+  lessonIndex: number;
+  workKey: string;
+  workType: WorkCategory;
+  workTitle: string;
+  summaryAnswer: string;
+  items: WorkAnswerItem[];
+  score: number;
+  earnedXp?: number;
 }
 
 export interface FirestoreUserProfile {
@@ -54,15 +99,23 @@ export interface FirestoreUserProfile {
   doneCount: number;
 }
 
+export interface TeacherStudentEntry {
+  profile: FirestoreUserProfile;
+  progress: UserProgress;
+  works: StudentWorkRecord[];
+}
+
 export type LessonTab = 'th' | 'lab' | 'tk' | 'sc' | 'sm';
 
 export type AppRoute =
   | { page: 'home' }
-  | { page: 'l'; lessonIndex: number; tab: LessonTab }
-  | { page: 'tasks' }
-  | { page: 'gl' }
-  | { page: 'lib' }
-  | { page: 'guide' }
-  | { page: 'games' }
-  | { page: 'me' }
-  | { page: 't' };
+  | { page: 'theory'; lessonIndex: number }
+  | { page: 'lab'; lessonIndex: number }
+  | { page: 'schemes'; lessonIndex: number }
+  | { page: 'tests'; lessonIndex: number; mode?: 'diag' | 'lesson' }
+  | { page: 'library'; lessonIndex: number }
+  | { page: 'guide'; lessonIndex: number }
+  | { page: 'teacher' }
+  | { page: 'progress' }
+  | { page: 'search' }
+  | { page: 'l'; lessonIndex: number; tab: LessonTab };

@@ -18,7 +18,13 @@ import {
 } from 'lucide-react';
 import { D, L, N, lessonMins, lessonNum, lessonTaskCount, secOf } from '../utils/storage';
 import { ttsManager, useKazakhSpeech, type SpeechItem } from '../utils/ttsPlayer';
-import type { LessonTab, UserProgress, UserSession } from '../types/curriculum';
+import type {
+  LessonTab,
+  UserProgress,
+  UserSession,
+  WorkAnswerItem,
+  WorkSubmitPayload,
+} from '../types/curriculum';
 import { AudioTheoryPlayer, SpeakButton } from './AudioTheoryPlayer';
 import { LabGames } from './LabGames';
 import { TasksTab } from './TasksTab';
@@ -32,8 +38,14 @@ interface LessonWorkspaceProps {
   progress: UserProgress;
   onNavigate: (hash: string) => void;
   onAward: (lessonIndex: number, key: string, xp: number) => void;
-  onSelfTestComplete: (lessonIndex: number, pct: number, passed: boolean) => void;
+  onSelfTestComplete: (
+    lessonIndex: number,
+    pct: number,
+    passed: boolean,
+    details?: WorkAnswerItem[]
+  ) => void;
   onSaveCreative: (lessonIndex: number, text: string) => void;
+  onSubmitWork?: (payload: WorkSubmitPayload) => void;
 }
 
 interface ParsedSection {
@@ -69,6 +81,7 @@ export function LessonWorkspace({
   onAward,
   onSelfTestComplete,
   onSaveCreative,
+  onSubmitWork,
 }: LessonWorkspaceProps) {
   const [moduleFilter, setModuleFilter] = useState<number>(-1);
   const [quickAns, setQuickAns] = useState<Record<string, number>>({});
@@ -88,7 +101,12 @@ export function LessonWorkspace({
     let current: ParsedSection | null = null;
 
     paragraphs.forEach((p, idx) => {
-      const numMatch = p.match(/^(\d+)\.\s([^.]{3,75})\.\s*([\s\S]*)$/);
+      const blockMatch = p.match(/^(\d{1,2})-блок\.\s*([^\n]+)$/);
+      const numMatch =
+        blockMatch
+          ? [blockMatch[0], blockMatch[1], blockMatch[2], '']
+          : p.match(/^(\d{1,2})\.\s+([^.]{3,75})\.\s+([\s\S]+)$/) ||
+            p.match(/^(\d{1,2})\.\s+([^.\n]{3,90}[.?]?)$/);
       const introMatch = p.match(/^Кіріспе\.\s*([\s\S]*)$/);
       const summaryMatch = p.match(/^Қорытынды\.\s*([\s\S]*)$/);
       const questionsMatch = p.match(/^Бекітуге арналған сұрақтар[.:]\s*([\s\S]*)$/);
@@ -515,6 +533,24 @@ export function LessonWorkspace({
                               onClick={() => {
                                 setQuickAns((prev) => ({ ...prev, [qKey]: oIdx }));
                                 if (ok) onAward(safeIndex, `mq${sIdx}`, 5);
+                                onSubmitWork?.({
+                                  lessonIndex: safeIndex,
+                                  workKey: `mq_${sIdx}`,
+                                  workType: 'task',
+                                  workTitle: `${lessonNum(safeIndex)} · Жылдам тексеру (${sIdx + 1})`,
+                                  summaryAnswer: `${opt} (${ok ? 'Дұрыс' : 'Қате'})`,
+                                  items: [
+                                    {
+                                      q: q[0],
+                                      a: opt,
+                                      c: q[1][q[2]],
+                                      ok,
+                                      xp: ok ? 5 : 0,
+                                    },
+                                  ],
+                                  score: ok ? 100 : 0,
+                                  earnedXp: ok ? 5 : 0,
+                                });
                               }}
                               className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                                 isPicked
@@ -620,13 +656,16 @@ export function LessonWorkspace({
             lessonIndex={safeIndex}
             progress={progress}
             onAward={(key, xp) => onAward(safeIndex, key, xp)}
+            onSubmitWork={onSubmitWork}
           />
         )}
 
         {tab === 'sc' && (
           <SelfTestTab
             lessonIndex={safeIndex}
-            onComplete={(pctScore, passed) => onSelfTestComplete(safeIndex, pctScore, passed)}
+            onComplete={(pctScore, passed, details) =>
+              onSelfTestComplete(safeIndex, pctScore, passed, details)
+            }
             onGoSummary={() => onNavigate(`#/l/${safeIndex}/sm`)}
           />
         )}
